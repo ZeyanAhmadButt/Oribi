@@ -426,6 +426,21 @@ def test_coordinate_guidance_agrees_across_exports():
         assert "Inappropriate aggregations: SUM" in rendered
 
 
+def test_negative_coordinates_do_not_hide_business_measure_warning():
+    context = inspect(pd.DataFrame({
+        "latitude": [-37.8136, 40.7128, -33.8688, 51.5072],
+        "longitude": [144.9631, -74.0060, 151.2093, -0.1276],
+        "revenue": [125.0, -12.5, 80.0, 44.0],
+    }))
+
+    for name in ("latitude", "longitude"):
+        column = context.get_column(name)
+        assert all(w.code != "negative_measure_values" for w in column.warnings)
+
+    revenue = context.get_column("revenue")
+    assert any(w.code == "negative_measure_values" for w in revenue.warnings)
+
+
 @pytest.mark.parametrize(
     "name",
     [
